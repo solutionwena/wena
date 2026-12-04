@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>WENA Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/admin.css"></head>
+<body>
+<div id="boot" aria-label="Loading"><span></span></div>
+<section id="login" class="center"><div class="card"><p class="logo">WENA</p><h1>Administration</h1>
+<button id="gbtn" class="b solid wide" type="button">Continue with Google</button><p class="or">or</p>
+<form id="lform"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required>
+<button class="b wide" type="submit">Sign in with email</button></form><p id="lerr" class="err2" role="alert"></p><p class="muted small">Authorized administrator only.</p></div></section>
+<section id="denied" class="center" hidden><div class="card"><p class="logo">WENA</p><h1>Access denied</h1><p>The account <b id="who"></b> is not authorized to use this dashboard.</p><button class="b solid" data-out type="button">Sign out</button></div></section>
+<div id="shell" hidden><aside><p class="logo">WENA</p><nav aria-label="Admin">
+<button data-nav="overview">Overview</button><button data-nav="editor">New publication</button><button data-nav="pubs">Publications</button><button data-nav="comments">Comments</button><button data-nav="stats">Statistics</button><button data-nav="cats">Categories</button></nav>
+<div class="side-b"><span id="me"></span><a href="/" class="small">View website</a><button class="b" data-out type="button">Sign out</button></div></aside>
+<main id="view" tabindex="-1"></main></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/admin.js"></script></body></html>

@@ -1,0 +1,61 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "functions/**",
+      "*.py",
+      "*.md",
+      "database.rules.json",
+      "storage.rules",
+      "scripts/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/track",
+        "function": "track"
+      },
+      {
+        "source": "/api/contact",
+        "function": "contact"
+      },
+      {
+        "source": "/content/**",
+        "destination": "/publication.html"
+      },
+      {
+        "source": "/admin",
+        "destination": "/admin.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/admin*",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(jpg|png|woff2|otf|ttf)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public,max-age=604800"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      "$cid": {
+        ".validate": "newData.hasChildren(['name'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "order": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "publications": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".indexOn": [
+        "createdAt",
+        "status"
+      ],
+      "$pid": {
+        ".validate": "newData.hasChildren(['id','title','caption','imageUrl','categoryId','createdAt','updatedAt','status'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+        },
+        "caption": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20000"
+        },
+        "imageUrl": {
+          ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.{4,500}$/)"
+        },
+        "categoryId": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+        },
+        "slug": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'draft' || newData.val() === 'published')"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "publicPosts": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$pid": {
+        ".validate": "newData.hasChildren(['id','title','caption','imageUrl','categoryId','createdAt','updatedAt','status'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+        },
+        "caption": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20000"
+        },
+        "imageUrl": {
+          ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.{4,500}$/)"
+        },
+        "categoryId": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+        },
+        "slug": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "status": {
+          ".validate": "newData.val() === 'published'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "comments": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".indexOn": [
+        "publicationId",
+        "status",
+        "createdAt"
+      ],
+      "$cid": {
+        ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL' || (!data.exists() && newData.exists() && newData.child('status').val() === 'pending' && newData.child('createdAt').val() === now && root.child('publicPosts').child(newData.child('publicationId').val()).exists())",
+        ".validate": "newData.hasChildren(['publicationId','visitorName','message','createdAt','status'])",
+        "publicationId": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+        },
+        "visitorName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 1000"
+        },
+        "visitorId": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 64"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'hidden')"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "publicComments": {
+      "$pid": {
+        ".read": "root.child('publicPosts').child($pid).exists()",
+        ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'"
+      }
+    },
+    "statistics": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      "$pid": {
+        ".read": "root.child('publicPosts').child($pid).exists()"
+      }
+    },
+    "viewSessions": {
+      ".read": false,
+      ".write": false
+    },
+    "shareSessions": {
+      ".read": false,
+      ".write": false
+    },
+    "rateLimits": {
+      ".read": false,
+      ".write": false
+    },
+    "contactMessages": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".write": false
+    }
+  }
+}
