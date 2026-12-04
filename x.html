@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WENA · Solutions digitales</title>
+
+    <!-- ============================================================
+         SCRIPT OFFICIEL X (Twitter) — DOIT ÊTRE CHARGÉ EN ASYNCHRONE
+         ============================================================ -->
+    <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #000000;
+            --surface: #16181c;
+            --surface-hover: #1d1f23;
+            --border: #2f3336;
+            --text: #e7e9ea;
+            --text-muted: #71767b;
+            --accent: #1d9bf0;
+            --accent-hover: #1a8cd8;
+            --font: 'Chirp', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+
+        .page {
+            max-width: 600px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* ---------- EN-TÊTE ---------- */
+        .header {
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #1d9bf0, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ---------- CONTENEUR DU TWEET (style X) ---------- */
+        .tweet-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 0;          /* le widget X gère son propre padding */
+            overflow: hidden;
+            transition: background 0.2s;
+        }
+
+        .tweet-wrapper:hover {
+            background: var(--surface-hover);
+        }
+
+        /* --- Style du blockquote X pour qu'il s'intègre parfaitement --- */
+        .tweet-wrapper .twitter-tweet,
+        .tweet-wrapper .twitter-tweet-rendered {
+            margin: 0 auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            background: transparent !important;
+        }
+
+        /* L'iframe généré par X — on garde son style natif mais on l'adapte au conteneur */
+        .tweet-wrapper .twitter-tweet iframe,
+        .tweet-wrapper iframe[id^="twitter-widget"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            display: block !important;
+            background: transparent !important;
+        }
+
+        /* Fallback si le widget met du temps à charger */
+        .tweet-loading {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .tweet-loading::after {
+            content: '';
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-left: 8px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ---------- BOUTONS D'ACTION ---------- */
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn:hover {
+            background: var(--surface-hover);
+            border-color: #536471;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* ---------- FOOTER ---------- */
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 480px) {
+            .btn { width: 100%; justify-content: center; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- En-tête -->
+        <header class="header">
+            <div class="logo">WENA</div>
+            <p class="tagline">Solutions digitales accessibles et fiables</p>
+        </header>
+
+        <!-- ============================================================
+             WIDGET X (Twitter) — le rendu sera identique à celui de X.com
+             ============================================================ -->
+        <div class="tweet-wrapper" id="tweetWrapper">
+            <div class="tweet-loading" id="tweetLoading">Chargement du tweet</div>
+
+            <!-- Blockquote officiel — sera remplacé par l'iframe de X -->
+            <blockquote class="twitter-tweet" data-dnt="true" data-theme="dark" data-conversation="none">
+                <p lang="en" dir="ltr">
+                    WENA is a technology company creating accessible, reliable digital solutions that simplify everyday life, solve real-world challenges and create opportunities for individuals, businesses and communities. #WENA #DigitalSolutions
+                    <a href="https://t.co/VyHRO0XJqh">https://t.co/VyHRO0XJqh</a>
+                </p>
+                &mdash; wena (@wena_solution)
+                <a href="https://x.com/wena_solution/status/2128833371598197052?ref_src=twsrc%5Etfw">December 4, 2026</a>
+            </blockquote>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button class="btn btn-primary" id="refreshBtn">🔄 Recharger le tweet</button>
+            <button class="btn" id="openBtn">↗ Ouvrir sur X</button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            © 2026 WENA — Technologie accessible pour tous
+        </footer>
+    </div>
+
+    <!-- ============================================================
+         JAVASCRIPT : gestion du widget + interactions
+         ============================================================ -->
+    <script>
+        (function () {
+            'use strict';
+
+            const loadingEl = document.getElementById('tweetLoading');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const openBtn = document.getElementById('openBtn');
+
+            /**
+             * Cache l'indicateur de chargement dès que l'iframe X est rendue.
+             */
+            function hideLoadingIfRendered() {
+                const iframe = document.querySelector('.tweet-wrapper iframe[id^="twitter-widget"]');
+                if (iframe) {
+                    if (loadingEl) loadingEl.style.display = 'none';
+                    return true;
+                }
+                return false;
+            }
+
+            /**
+             * Force le rendu du widget X.
+             */
+            function renderWidget() {
+                if (window.twttr && window.twttr.widgets) {
+                    try {
+                        window.twttr.widgets.load(document.getElementById('tweetWrapper'));
+                    } catch (e) {
+                        console.warn('Erreur lors du rendu du widget :', e);
+                    }
+                }
+            }
+
+            /**
+             * Attend que twttr soit disponible puis force le rendu.
+             */
+            function waitForTwttr(attempts = 20) {
+                if (window.twttr && window.twttr.widgets) {
+                    renderWidget();
+                    return;
+                }
+                if (attempts <= 0) return;
+                setTimeout(() => waitForTwttr(attempts - 1), 250);
+            }
+
+            /**
+             * Recharge complètement le widget (utile si le tweet ne s'affiche pas).
+             */
+            function reloadWidget() {
+                // Supprime l'iframe existante
+                const existingIframe = document.querySelector('.tweet-wrapper iframe[id^="twitter-widget"]');
+                if (existingIframe) existingIframe.remove();
+
+                // Réinitialise le blockquote (X le re-transformera)
+                const wrapper = document.getElementById('tweetWrapper');
+                const existingBlockquote = wrapper.querySelector('blockquote.twitter-tweet');
+                if (!existingBlockquote) {
+                    // recrée le blockquote s'il a été consommé
+                    wrapper.innerHTML = `
+                        <blockquote class="twitter-tweet" data-dnt="true" data-theme="dark" data-conversation="none">
+                            <p lang="en" dir="ltr">
+                                WENA is a technology company creating accessible, reliable digital solutions that simplify everyday life, solve real-world challenges and create opportunities for individuals, businesses and communities. #WENA #DigitalSolutions
+                                <a href="https://t.co/VyHRO0XJqh">https://t.co/VyHRO0XJqh</a>
+                            </p>
+                            &mdash; wena (@wena_solution)
+                            <a href="https://x.com/wena_solution/status/2128833371598197052?ref_src=twsrc%5Etfw">December 4, 2026</a>
+                        </blockquote>
+                    `;
+                }
+
+                if (loadingEl) loadingEl.style.display = 'block';
+
+                // Relance le rendu
+                if (window.twttr && window.twttr.widgets) {
+                    window.twttr.widgets.load(document.getElementById('tweetWrapper'));
+                } else {
+                    waitForTwttr();
+                }
+
+                // Vérification après un délai
+                setTimeout(hideLoadingIfRendered, 1500);
+            }
+
+            // --- Écouteurs ---
+            refreshBtn.addEventListener('click', reloadWidget);
+
+            openBtn.addEventListener('click', function () {
+                window.open(
+                    'https://x.com/wena_solution/status/2128833371598197052',
+                    '_blank',
+                    'noopener,noreferrer'
+                );
+            });
+
+            // --- Initialisation ---
+            window.addEventListener('load', function () {
+                // Attendre que twttr soit prêt
+                waitForTwttr();
+
+                // Vérifier régulièrement si l'iframe est apparue
+                let checks = 0;
+                const interval = setInterval(function () {
+                    if (hideLoadingIfRendered() || checks++ > 20) {
+                        clearInterval(interval);
+                    }
+                }, 400);
+            });
+
+            // --- Re-rendu si l'iframe échoue (sécurité) ---
+            setTimeout(function () {
+                const iframe = document.querySelector('.tweet-wrapper iframe[id^="twitter-widget"]');
+                if (!iframe) {
+                    console.log('Widget non rendu, tentative de rechargement…');
+                    reloadWidget();
+                }
+            }, 3000);
+        })();
+    </script>
+</body>
+</html>
