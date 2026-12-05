@@ -44,7 +44,7 @@ main{padding:clamp(18px,3vw,40px);min-width:0}main h1{font-size:1.6rem;margin:0 
 <section id="denied" class="center" hidden><div class="card"><p class="logo">WENA</p><h1>Access denied</h1><p>The account <b id="who"></b> is not authorized to use this dashboard.</p><button class="b solid" data-out type="button">Sign out</button></div></section>
 <div id="shell" hidden><aside><p class="logo">WENA</p><nav aria-label="Admin">
 <button data-nav="overview">Overview</button><button data-nav="editor">New publication</button><button data-nav="pubs">Publications</button><button data-nav="comments">Comments</button><button data-nav="stats">Statistics</button><button data-nav="cats">Categories</button></nav>
-<div class="side-b"><span id="me"></span><a href="/" class="small">View website</a><button class="b" data-out type="button">Sign out</button></div></aside>
+<div class="side-b"><span id="me"></span><a href="index.html" class="small">View website</a><button class="b" data-out type="button">Sign out</button></div></aside>
 <main id="view" tabindex="-1"></main></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module">
@@ -99,6 +99,14 @@ const cardHtml = (p, cats, s) => `<article class="ccard"><a href="${postUrl(p)}"
 <h3><a href="${postUrl(p)}">${esc(p.title)}</a></h3><p class="muted">${esc(p.caption.length > 150 ? p.caption.slice(0, 150).trim() + "…" : p.caption)}</p>
 <div class="cstats">${statsRow(s || {})}</div><a class="link" href="${postUrl(p)}">Read more</a></div></article>`;
 
+// ---- Live counters (written straight to the Realtime Database; GitHub Pages has no backend) ----
+// Rules only allow +1 steps on existing publications. De-duplicated per browser: 1 view / 24 h per post, 1 share / hour per channel.
+const once = (key, ms) => { try { const l = +localStorage.getItem(key) || 0; if (Date.now() - l < ms) return false; localStorage.setItem(key, Date.now()); } catch (e) {} return true; };
+const bump = (path) => runTransaction(ref(db, path), (v) => (v || 0) + 1).catch((e) => console.warn("[stats]", path, e && e.code));
+const trackView = (pid) => { if (once("wena_v_" + pid, 24 * 3600e3)) bump(`statistics/${pid}/views`); };
+const trackShare = (pid, ch) => { if (once(`wena_s_${pid}_${ch}`, 3600e3)) { bump(`statistics/${pid}/shares`); bump(`statistics/${pid}/shareBreakdown/${ch}`); } };
+const trackComment = (pid) => bump(`statistics/${pid}/comments`);
+
 
 
 
@@ -129,8 +137,9 @@ async function seedCats() {
   await update(ref(db), up);
 }
 async function refresh() {
-  const [c, p, st, cm] = await Promise.all(["categories", "publications", "statistics", "comments"].map((k) => get(ref(db, k))));
-  S.cats = c.exists() ? c.val() : { ...DEFAULT_CATS }; S.pubs = p.val() || {}; S.stats = st.val() || {}; S.comments = cm.val() || {};
+  const [c, p, st, cm] = await Promise.all(["categories", "publications", "statistics", "publicComments"].map((k) => get(ref(db, k))));
+  S.cats = c.exists() ? c.val() : { ...DEFAULT_CATS }; S.pubs = p.val() || {}; S.stats = st.val() || {}; S.comments = {};   // comments are published directly: flatten publicComments/{pubId}/{id}
+  Object.entries(cm.val() || {}).forEach(([pid, l]) => Object.entries(l || {}).forEach(([k, c]) => { if (c && typeof c === "object") S.comments[k] = { ...c, publicationId: pid, status: "published" }; }));
 }
 const pubList = () => Object.values(S.pubs).sort((a, b) => b.createdAt - a.createdAt);
 const cmList = () => Object.entries(S.comments).map(([k, c]) => ({ ...c, id: k })).sort((a, b) => b.createdAt - a.createdAt);
@@ -153,11 +162,11 @@ async function reload(v) { try { await refresh(); } catch (e) { toast("Could not
 /* ---------- Overview ---------- */
 function totals() {
   const l = pubList(), c = cmList();
-  return { pubs: l.length, pub: l.filter((p) => p.status === "published").length, views: l.reduce((a, p) => a + (st(p.id).views || 0), 0), comments: c.length, pending: c.filter((x) => x.status === "pending").length, shares: l.reduce((a, p) => a + (st(p.id).shares || 0), 0) };
+  return { pubs: l.length, pub: l.filter((p) => p.status === "published").length, views: l.reduce((a, p) => a + (st(p.id).views || 0), 0), comments: c.length, shares: l.reduce((a, p) => a + (st(p.id).shares || 0), 0) };
 }
 function overview() {
   const t = totals();
-  view.innerHTML = `<h1>Overview</h1><div class="kpis">${[["Publications", t.pubs, t.pub + " published"], ["Total views", t.views], ["Comments", t.comments, t.pending + " pending"], ["Share actions", t.shares]].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${n(b)}</b><em>${c || "&nbsp;"}</em></div>`).join("")}</div>
+  view.innerHTML = `<h1>Overview</h1><div class="kpis">${[["Publications", t.pubs, t.pub + " published"], ["Total views", t.views], ["Comments", t.comments, "published directly"], ["Share actions", t.shares]].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${n(b)}</b><em>${c || "&nbsp;"}</em></div>`).join("")}</div>
   <div class="two"><section><h2>Recent publications</h2>${pubList().slice(0, 5).map((p) => `<div class="row"><b>${esc(p.title)}</b><span>${p.status} · ${fmtDate(p.createdAt)}</span></div>`).join("") || '<p class="muted">No publications yet.</p>'}</section>
   <section><h2>Recent comments</h2>${cmList().slice(0, 5).map((c) => `<div class="row"><b>${esc(c.visitorName)}</b><span>${esc(c.message.slice(0, 80))} · ${c.status}</span></div>`).join("") || '<p class="muted">No comments yet.</p>'}</section></div>`;
 }
@@ -218,18 +227,17 @@ document.addEventListener("click", async (e) => {
     if (b.dataset.tog) { const status = p.status === "published" ? "draft" : "published", rec = { ...p, status, updatedAt: Date.now() }; await update(ref(db), { ["publications/" + id]: rec, ["publicPosts/" + id]: status === "published" ? rec : null }); toast(status === "published" ? "Published." : "Unpublished."); }
     else { if (!confirm(`Delete "${p.title}" and its comments? This cannot be undone.`)) return;
       const up = { ["publications/" + id]: null, ["publicPosts/" + id]: null, ["statistics/" + id]: null, ["publicComments/" + id]: null };
-      Object.entries(S.comments).forEach(([k, c]) => { if (c.publicationId === id) up["comments/" + k] = null; });
-      await update(ref(db), up); toast("Publication deleted."); }
+            await update(ref(db), up); toast("Publication deleted."); }
     await reload("pubs");
   } catch (e2) { console.error(e2); toast("Action failed. Check permissions.", true); }
 });
 
 /* ---------- Comments ---------- */
 function comments() {
-  const l = cmList().filter((c) => S.cf === "all" || c.status === S.cf);
-  view.innerHTML = `<div class="bar"><h1>Comments</h1><div class="seg">${["all", "pending", "approved", "hidden"].map((f) => `<button class="b ${S.cf === f ? "solid" : ""}" data-cf="${f}">${f}</button>`).join("")}</div></div>
-  <div class="tw"><table><thead><tr><th>Publication</th><th>Name</th><th>Comment</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${l.map((c) => `<tr><td>${esc(pubTitle(c.publicationId))}</td><td>${esc(c.visitorName)}</td><td class="wrapc">${esc(c.message)}</td><td>${fmtDate(c.createdAt)}</td><td><span class="pill ${c.status}">${c.status}</span></td>
-  <td class="ta">${c.status !== "approved" ? `<button class="b" data-cm="approved" data-id="${c.id}">Approve</button>` : ""} ${c.status !== "hidden" ? `<button class="b" data-cm="hidden" data-id="${c.id}">Hide</button>` : ""} <button class="b danger" data-cm="delete" data-id="${c.id}">Delete</button></td></tr>`).join("") || '<tr><td colspan="6" class="muted">No comments.</td></tr>'}</tbody></table></div>`;
+  const l = cmList();
+  view.innerHTML = `<div class="bar"><h1>Comments</h1></div>
+  <div class="tw"><table><thead><tr><th>Publication</th><th>Name</th><th>Comment</th><th>Date</th><th></th></tr></thead><tbody>${l.map((c) => `<tr><td>${esc(pubTitle(c.publicationId))}</td><td>${esc(c.visitorName)}</td><td class="wrapc">${esc(c.message)}</td><td>${fmtDate(c.createdAt)}</td>
+  <td class="ta"><button class="b danger" data-cm="delete" data-id="${c.id}">Delete</button></td></tr>`).join("") || '<tr><td colspan="5" class="muted">No comments.</td></tr>'}</tbody></table></div>`;
 }
 document.addEventListener("click", async (e) => {
   const f = e.target.closest("[data-cf]"); if (f) { S.cf = f.dataset.cf; return comments(); }
@@ -237,11 +245,9 @@ document.addEventListener("click", async (e) => {
   try {
     if (act === "delete" && !confirm("Delete this comment permanently?")) return;
     const pid = c.publicationId, up = {};
-    if (act === "approved") { up["comments/" + id + "/status"] = "approved"; up[`publicComments/${pid}/${id}`] = { id, visitorName: c.visitorName, message: c.message, createdAt: c.createdAt }; }
-    else if (act === "hidden") { up["comments/" + id + "/status"] = "hidden"; up[`publicComments/${pid}/${id}`] = null; }
-    else { up["comments/" + id] = null; up[`publicComments/${pid}/${id}`] = null; }
+    up[`publicComments/${pid}/${id}`] = null;
     await update(ref(db), up);
-    const cnt = (await get(ref(db, "publicComments/" + pid))).size;      // approved count shown publicly
+    const cnt = (await get(ref(db, "publicComments/" + pid))).size;      // public count
     if (S.pubs[pid]) await set(ref(db, `statistics/${pid}/comments`), cnt);
     toast("Comment updated."); await reload("comments");
   } catch (e2) { console.error(e2); toast("Action failed. Check permissions.", true); }

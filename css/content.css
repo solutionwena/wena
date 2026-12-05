@@ -22,3 +22,5 @@
 .comments .form{margin-top:2rem}.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
 @media(max-width:960px){.cgrid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cgrid{grid-template-columns:1fr}}
 body:has(.pwrap) .hdr{background:var(--white);color:var(--black);border-color:var(--light)}
+
+.xwrap{max-width:640px;margin:0 auto;min-height:120px}.xwrap .twitter-timeline{display:block}.xnote{text-align:center;margin-top:1.2rem;font-size:.9rem}

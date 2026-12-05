@@ -1,57 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://solutionwena.github.io/wena/</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/about.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/services.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/products.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/approach.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/content.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/global-vision.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/contact.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/wena-book.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/wena-tickets.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/service-digital-product-development.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/service-web-software-development.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/service-mobile-application-development.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/service-ai-automation.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/service-digital-innovation.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/service-technology-solutions.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/privacy-policy.html</loc>
-  </url>
-  <url>
-    <loc>https://solutionwena.github.io/wena/terms.html</loc>
-  </url>
+<url><loc>https://solutionwena.github.io/wena/about.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/approach.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/contact.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/content.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/global-vision.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/index.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/privacy-policy.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/products.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/service-ai-automation.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/service-digital-innovation.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/service-digital-product-development.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/service-mobile-application-development.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/service-technology-solutions.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/service-web-software-development.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/services.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/terms.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/wena-book.html</loc></url>
+<url><loc>https://solutionwena.github.io/wena/wena-tickets.html</loc></url>
 </urlset>

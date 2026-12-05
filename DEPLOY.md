@@ -1,6 +1,6 @@
 # WENA — Content platform: setup & deployment
 
-Site: https://solutionwena.web.app · Firebase project: `wena-5946c`
+Site: https://solutionwena.github.io/wena (GitHub Pages) · Firebase project: `wena-5946c` (Realtime Database + Auth only)
 
 ## What was added (existing pages and design are unchanged, apart from a "Content" nav link)
 | Area | Files |
@@ -16,7 +16,7 @@ Site: https://solutionwena.web.app · Firebase project: `wena-5946c`
 ## 1. Insert the administrator UID and email (REQUIRED)
 1. Firebase Console → Authentication → enable **Google** and **Email/Password** sign-in. Under *Users* create your admin user (or sign in once with Google), then copy its **User UID**.
 2. In `database.rules.json`, replace every `REPLACE_WITH_ADMIN_FIREBASE_UID` with that UID and every `REPLACE_WITH_ADMIN_EMAIL` with your admin email.
-3. Authentication → Settings → **Authorized domains**: make sure `solutionwena.web.app` is listed.
+3. Authentication → Settings → **Authorized domains**: make sure `solutionwena.github.io` is listed.
 There is no public admin registration page. Enable only the sign-in methods you need and do not let others register.
 
 ## 2. Paste the rules
@@ -54,7 +54,7 @@ Your key is in `js/firebase-config.js`. **Anything in frontend code is visible t
 Drafts never reach `/publicPosts`, so they are not publicly readable. Counters are written only by the `track` function (de-duplicated per visitor: 1 view / 24 h, 1 share action per channel / hour), never directly by visitors.
 
 ## 6. First run
-Open `https://solutionwena.web.app/admin`, sign in. The categories Insights, News, Blog and Updates are created automatically on the first admin login; manage them under **Categories**.
+Open `https://solutionwena.github.io/wena/admin.html`, sign in. The categories Insights, News, Blog and Updates are created automatically on the first admin login; manage them under **Categories**.
 
 ## 7. Still requires configuration
 Authentication providers · admin UID/email in `database.rules.json` · Blaze plan · Gmail app password secrets · imgbb key rotation · real contact details and legal text placeholders · sitemap lists static pages only (publications are discoverable via the content hub).
@@ -69,3 +69,13 @@ Tested here only with an in-memory mock of Firebase (UI logic: listing, publicat
 - **Google Analytics** (`G-RH7VZ3258M`) is loaded on every public page, not on `/admin`. Update the Privacy Policy cookie paragraph and add a consent banner if your audience requires it.
 - **Domain**: `SITE` in `build.py` is `https://solutionwena.web.app` (canonical/OG URLs and `sitemap.xml`). If your live domain is `wena-5946c.web.app`, change it and run `python3 build.py`.
 - Website and email are now shown in the footer and on the Contact page; location and social links are hidden until you provide them.
+
+
+## 8. GitHub Pages notes (current hosting)
+- No backend: Cloud Functions / Hosting rewrites (`/api/track`, `/api/contact`, `/content/**`, `/admin`) do not exist. Views, shares and comments are written straight to the Realtime Database (rules allow +1 steps only). The admin is at `/wena/admin.html`.
+- **Republish `database.rules.json`** (with the admin UID/email) after every update of this file.
+- Authentication > Settings > Authorized domains: add `solutionwena.github.io`.
+- Contact form: saved in `/contactMessages` and e-mailed through FormSubmit. The first submission sends an activation e-mail to solutionwena@gmail.com: click its link once.
+- Comments are published immediately; the admin can delete them under Comments.
+- PWA: `manifest.webmanifest`, `sw.js`, `offline.html`, `assets/icons/`. Bump `VERSION` in `sw.js` after each deployment so visitors get the new files.
+- `build.py` regenerates most pages. `index.html`, `service-ai-automation.html` and `publication.html` are hand-maintained: do not let a rebuild overwrite them without merging.

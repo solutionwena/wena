@@ -107,48 +107,59 @@
     },
     "comments": {
       ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
-      ".indexOn": [
-        "publicationId",
-        "status",
-        "createdAt"
-      ],
-      "$cid": {
-        ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL' || (!data.exists() && newData.exists() && newData.child('status').val() === 'pending' && newData.child('createdAt').val() === now && root.child('publicPosts').child(newData.child('publicationId').val()).exists())",
-        ".validate": "newData.hasChildren(['publicationId','visitorName','message','createdAt','status'])",
-        "publicationId": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
-        },
-        "visitorName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
-        },
-        "message": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 1000"
-        },
-        "visitorId": {
-          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 64"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && newData.val() <= now"
-        },
-        "status": {
-          ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'hidden')"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'"
     },
     "publicComments": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
       "$pid": {
         ".read": "root.child('publicPosts').child($pid).exists()",
-        ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'"
+        "$cid": {
+          ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL' || (!data.exists() && newData.exists() && root.child('publicPosts').child($pid).exists())",
+          ".validate": "newData.hasChildren(['visitorName','message','createdAt'])",
+          "visitorName": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 1000"
+          },
+          "visitorId": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     },
     "statistics": {
       ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
       ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
       "$pid": {
-        ".read": "root.child('publicPosts').child($pid).exists()"
+        ".read": "root.child('publicPosts').child($pid).exists()",
+        "views": {
+          ".write": "root.child('publicPosts').child($pid).exists()",
+          ".validate": "newData.isNumber() && (newData.val() === (data.exists() ? data.val() : 0) + 1 || (auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'))"
+        },
+        "comments": {
+          ".write": "root.child('publicPosts').child($pid).exists()",
+          ".validate": "newData.isNumber() && (newData.val() === (data.exists() ? data.val() : 0) + 1 || (auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'))"
+        },
+        "shares": {
+          ".write": "root.child('publicPosts').child($pid).exists()",
+          ".validate": "newData.isNumber() && (newData.val() === (data.exists() ? data.val() : 0) + 1 || (auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'))"
+        },
+        "shareBreakdown": {
+          "$ch": {
+            ".write": "root.child('publicPosts').child($pid).exists() && ($ch === 'whatsapp' || $ch === 'facebook' || $ch === 'x' || $ch === 'copy')",
+            ".validate": "newData.isNumber() && (newData.val() === (data.exists() ? data.val() : 0) + 1 || (auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'))"
+          }
+        }
       }
     },
     "viewSessions": {
@@ -165,7 +176,35 @@
     },
     "contactMessages": {
       ".read": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_FIREBASE_UID' && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
-      ".write": false
+      ".write": false,
+      "$mid": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name','email','subject','message','createdAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]{2,}$/) && newData.val().length <= 200"
+        },
+        "subject": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 150"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 5000"
+        },
+        "company": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "service": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

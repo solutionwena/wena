@@ -1,11 +1,11 @@
 // Shared Firebase + helpers (public pages and admin).
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getDatabase, ref, get, set, update, push, remove, onValue, query, orderByChild, equalTo, limitToLast, serverTimestamp }
+import { getDatabase, ref, get, set, update, push, remove, onValue, query, orderByChild, equalTo, limitToLast, serverTimestamp, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 export const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
-export { ref, get, set, update, push, remove, onValue, query, orderByChild, equalTo, limitToLast, serverTimestamp };
+export { ref, get, set, update, push, remove, onValue, query, orderByChild, equalTo, limitToLast, serverTimestamp, runTransaction };
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const fmtDate = (t) => t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -32,3 +32,11 @@ export const cardHtml = (p, cats, s) => `<article class="ccard"><a href="${postU
 <div class="cbody"><div class="cmeta"><span class="tagc">${esc(cats[p.categoryId]?.name || p.categoryId)}</span><time>${fmtDate(p.createdAt)}</time></div>
 <h3><a href="${postUrl(p)}">${esc(p.title)}</a></h3><p class="muted">${esc(p.caption.length > 150 ? p.caption.slice(0, 150).trim() + "…" : p.caption)}</p>
 <div class="cstats">${statsRow(s || {})}</div><a class="link" href="${postUrl(p)}">Read more</a></div></article>`;
+
+// ---- Live counters (written straight to the Realtime Database; GitHub Pages has no backend) ----
+// Rules only allow +1 steps on existing publications. De-duplicated per browser: 1 view / 24 h per post, 1 share / hour per channel.
+const once = (key, ms) => { try { const l = +localStorage.getItem(key) || 0; if (Date.now() - l < ms) return false; localStorage.setItem(key, Date.now()); } catch (e) {} return true; };
+const bump = (path) => runTransaction(ref(db, path), (v) => (v || 0) + 1).catch((e) => console.warn("[stats]", path, e && e.code));
+export const trackView = (pid) => { if (once("wena_v_" + pid, 24 * 3600e3)) bump(`statistics/${pid}/views`); };
+export const trackShare = (pid, ch) => { if (once(`wena_s_${pid}_${ch}`, 3600e3)) { bump(`statistics/${pid}/shares`); bump(`statistics/${pid}/shareBreakdown/${ch}`); } };
+export const trackComment = (pid) => bump(`statistics/${pid}/comments`);

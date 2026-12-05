@@ -29,8 +29,9 @@ async function seedCats() {
   await update(ref(db), up);
 }
 async function refresh() {
-  const [c, p, st, cm] = await Promise.all(["categories", "publications", "statistics", "comments"].map((k) => get(ref(db, k))));
-  S.cats = c.exists() ? c.val() : { ...DEFAULT_CATS }; S.pubs = p.val() || {}; S.stats = st.val() || {}; S.comments = cm.val() || {};
+  const [c, p, st, cm] = await Promise.all(["categories", "publications", "statistics", "publicComments"].map((k) => get(ref(db, k))));
+  S.cats = c.exists() ? c.val() : { ...DEFAULT_CATS }; S.pubs = p.val() || {}; S.stats = st.val() || {}; S.comments = {};   // comments are published directly: flatten publicComments/{pubId}/{id}
+  Object.entries(cm.val() || {}).forEach(([pid, l]) => Object.entries(l || {}).forEach(([k, c]) => { if (c && typeof c === "object") S.comments[k] = { ...c, publicationId: pid, status: "published" }; }));
 }
 const pubList = () => Object.values(S.pubs).sort((a, b) => b.createdAt - a.createdAt);
 const cmList = () => Object.entries(S.comments).map(([k, c]) => ({ ...c, id: k })).sort((a, b) => b.createdAt - a.createdAt);
@@ -53,11 +54,11 @@ async function reload(v) { try { await refresh(); } catch (e) { toast("Could not
 /* ---------- Overview ---------- */
 function totals() {
   const l = pubList(), c = cmList();
-  return { pubs: l.length, pub: l.filter((p) => p.status === "published").length, views: l.reduce((a, p) => a + (st(p.id).views || 0), 0), comments: c.length, pending: c.filter((x) => x.status === "pending").length, shares: l.reduce((a, p) => a + (st(p.id).shares || 0), 0) };
+  return { pubs: l.length, pub: l.filter((p) => p.status === "published").length, views: l.reduce((a, p) => a + (st(p.id).views || 0), 0), comments: c.length, shares: l.reduce((a, p) => a + (st(p.id).shares || 0), 0) };
 }
 function overview() {
   const t = totals();
-  view.innerHTML = `<h1>Overview</h1><div class="kpis">${[["Publications", t.pubs, t.pub + " published"], ["Total views", t.views], ["Comments", t.comments, t.pending + " pending"], ["Share actions", t.shares]].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${n(b)}</b><em>${c || "&nbsp;"}</em></div>`).join("")}</div>
+  view.innerHTML = `<h1>Overview</h1><div class="kpis">${[["Publications", t.pubs, t.pub + " published"], ["Total views", t.views], ["Comments", t.comments, "published directly"], ["Share actions", t.shares]].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${n(b)}</b><em>${c || "&nbsp;"}</em></div>`).join("")}</div>
   <div class="two"><section><h2>Recent publications</h2>${pubList().slice(0, 5).map((p) => `<div class="row"><b>${esc(p.title)}</b><span>${p.status} · ${fmtDate(p.createdAt)}</span></div>`).join("") || '<p class="muted">No publications yet.</p>'}</section>
   <section><h2>Recent comments</h2>${cmList().slice(0, 5).map((c) => `<div class="row"><b>${esc(c.visitorName)}</b><span>${esc(c.message.slice(0, 80))} · ${c.status}</span></div>`).join("") || '<p class="muted">No comments yet.</p>'}</section></div>`;
 }
@@ -118,18 +119,17 @@ document.addEventListener("click", async (e) => {
     if (b.dataset.tog) { const status = p.status === "published" ? "draft" : "published", rec = { ...p, status, updatedAt: Date.now() }; await update(ref(db), { ["publications/" + id]: rec, ["publicPosts/" + id]: status === "published" ? rec : null }); toast(status === "published" ? "Published." : "Unpublished."); }
     else { if (!confirm(`Delete "${p.title}" and its comments? This cannot be undone.`)) return;
       const up = { ["publications/" + id]: null, ["publicPosts/" + id]: null, ["statistics/" + id]: null, ["publicComments/" + id]: null };
-      Object.entries(S.comments).forEach(([k, c]) => { if (c.publicationId === id) up["comments/" + k] = null; });
-      await update(ref(db), up); toast("Publication deleted."); }
+            await update(ref(db), up); toast("Publication deleted."); }
     await reload("pubs");
   } catch (e2) { console.error(e2); toast("Action failed. Check permissions.", true); }
 });
 
 /* ---------- Comments ---------- */
 function comments() {
-  const l = cmList().filter((c) => S.cf === "all" || c.status === S.cf);
-  view.innerHTML = `<div class="bar"><h1>Comments</h1><div class="seg">${["all", "pending", "approved", "hidden"].map((f) => `<button class="b ${S.cf === f ? "solid" : ""}" data-cf="${f}">${f}</button>`).join("")}</div></div>
-  <div class="tw"><table><thead><tr><th>Publication</th><th>Name</th><th>Comment</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${l.map((c) => `<tr><td>${esc(pubTitle(c.publicationId))}</td><td>${esc(c.visitorName)}</td><td class="wrapc">${esc(c.message)}</td><td>${fmtDate(c.createdAt)}</td><td><span class="pill ${c.status}">${c.status}</span></td>
-  <td class="ta">${c.status !== "approved" ? `<button class="b" data-cm="approved" data-id="${c.id}">Approve</button>` : ""} ${c.status !== "hidden" ? `<button class="b" data-cm="hidden" data-id="${c.id}">Hide</button>` : ""} <button class="b danger" data-cm="delete" data-id="${c.id}">Delete</button></td></tr>`).join("") || '<tr><td colspan="6" class="muted">No comments.</td></tr>'}</tbody></table></div>`;
+  const l = cmList();
+  view.innerHTML = `<div class="bar"><h1>Comments</h1></div>
+  <div class="tw"><table><thead><tr><th>Publication</th><th>Name</th><th>Comment</th><th>Date</th><th></th></tr></thead><tbody>${l.map((c) => `<tr><td>${esc(pubTitle(c.publicationId))}</td><td>${esc(c.visitorName)}</td><td class="wrapc">${esc(c.message)}</td><td>${fmtDate(c.createdAt)}</td>
+  <td class="ta"><button class="b danger" data-cm="delete" data-id="${c.id}">Delete</button></td></tr>`).join("") || '<tr><td colspan="5" class="muted">No comments.</td></tr>'}</tbody></table></div>`;
 }
 document.addEventListener("click", async (e) => {
   const f = e.target.closest("[data-cf]"); if (f) { S.cf = f.dataset.cf; return comments(); }
@@ -137,11 +137,9 @@ document.addEventListener("click", async (e) => {
   try {
     if (act === "delete" && !confirm("Delete this comment permanently?")) return;
     const pid = c.publicationId, up = {};
-    if (act === "approved") { up["comments/" + id + "/status"] = "approved"; up[`publicComments/${pid}/${id}`] = { id, visitorName: c.visitorName, message: c.message, createdAt: c.createdAt }; }
-    else if (act === "hidden") { up["comments/" + id + "/status"] = "hidden"; up[`publicComments/${pid}/${id}`] = null; }
-    else { up["comments/" + id] = null; up[`publicComments/${pid}/${id}`] = null; }
+    up[`publicComments/${pid}/${id}`] = null;
     await update(ref(db), up);
-    const cnt = (await get(ref(db, "publicComments/" + pid))).size;      // approved count shown publicly
+    const cnt = (await get(ref(db, "publicComments/" + pid))).size;      // public count
     if (S.pubs[pid]) await set(ref(db, `statistics/${pid}/comments`), cnt);
     toast("Comment updated."); await reload("comments");
   } catch (e2) { console.error(e2); toast("Action failed. Check permissions.", true); }

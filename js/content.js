@@ -1,4 +1,4 @@
-import { db, ref, get, query, orderByChild, limitToLast, $, esc, cardHtml, DEFAULT_CATS } from "./fb.js";
+import { db, ref, get, onValue, query, orderByChild, limitToLast, $, esc, cardHtml, DEFAULT_CATS } from "./fb.js";
 const grid = $("#grid"), filters = $("#filters"), state = $("#state");
 let posts = [], cats = DEFAULT_CATS, stats = {}, active = "all";
 function msg(t) { grid.innerHTML = ""; grid.setAttribute("aria-busy", "false"); state.hidden = false; state.textContent = t; }
@@ -18,8 +18,7 @@ renderFilters();
     const [cs, ps] = await Promise.all([get(ref(db, "categories")), get(query(ref(db, "publicPosts"), orderByChild("createdAt"), limitToLast(60)))]);
     if (cs.exists()) { cats = cs.val(); renderFilters(); }
     posts = Object.values(ps.val() || {}).sort((a, b) => b.createdAt - a.createdAt);
-    const ss = await Promise.all(posts.map((p) => get(ref(db, "statistics/" + p.id)).catch(() => null)));
-    posts.forEach((p, i) => (stats[p.id] = (ss[i] && ss[i].val()) || {}));
     grid.setAttribute("aria-busy", "false"); render();
+    posts.forEach((p) => onValue(ref(db, "statistics/" + p.id), (s) => { stats[p.id] = s.val() || {}; render(); }, () => {}));   // live counters
   } catch (e) { console.error(e); msg("We could not load the content right now. Please try again later."); }
 })();

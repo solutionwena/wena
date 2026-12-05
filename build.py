@@ -2,7 +2,7 @@
 """Generates every WENA page from shared components. Run: python3 build.py"""
 import random, html, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://solutionwena.web.app"
+SITE = "https://solutionwena.github.io/wena"
 E = html.escape
 
 SERVICES = [
@@ -50,6 +50,10 @@ PHOTO = {1:"cover",3:"man",20:"booking",21:"people",9:"globe",5:"laptop",6:"devi
          90:"booking",91:"booking",92:"booking",93:"people",94:"people",95:"people"}
 for _i in range(6): PHOTO[60+_i]=HERO_S[_i]; PHOTO[70+_i]=ALT_S[_i]
 
+def phone(img, tk=False):
+    return f'<div class="phone{" tk" if tk else ""}" aria-hidden="true"><span class="ph-notch"></span><img class="ph-img" src="{PH}{img}.jpg" alt="" loading="lazy"><i></i><i class="s"></i><i class="g"></i><i class="g"></i></div>'
+PHONE_IMG = {0:["booking","office","meeting"],1:["people","cover","approach"]}
+
 def art(seed, tone=0):
     if seed in PHOTO:
         return f'<img class="pic" src="{PH}{PHOTO[seed]}.jpg" alt="" loading="lazy">'
@@ -80,7 +84,8 @@ def head(title, desc, path):
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RH7VZ3258M"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","G-RH7VZ3258M");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/content.css"></head>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/content.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WENA"><meta name="apple-mobile-web-app-status-bar-style" content="black"></head>
 <body><div id="ldr" role="status" aria-label="Loading"><div><b>WENA</b><i></i></div></div><noscript><style>#ldr{{display:none}}</style></noscript><a class="skip" href="#main">Skip to content</a>
 '''
 
@@ -107,9 +112,9 @@ def footer():
 <div><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="approach.html">Our Approach</a></li><li><a href="content.html">Content &amp; Updates</a></li><li><a href="global-vision.html">Our Global Vision</a></li><li><a href="contact.html">Contact Us</a></li></ul></div>
 <div><h4>Services</h4><ul>{sv}</ul></div>
 <div><h4>Products</h4><ul><li><a href="wena-book.html">WENA Book</a></li><li><a href="wena-tickets.html">WENA Tickets</a></li></ul></div>
-<div><h4>Contact</h4><ul><li><a href="https://solutionwena.web.app">solutionwena.web.app</a></li><li><a href="mailto:solutionwena@gmail.com">solutionwena@gmail.com</a></li></ul></div>
+<div><h4>Contact</h4><ul><li><a href="mailto:solutionwena@gmail.com">solutionwena@gmail.com</a></li><li><a href="tel:+25776389163">+257 76389163</a></li><li>Chaussée du Peuple Murundi, Commune Mukaza, Bujumbura</li><li><a href="https://www.instagram.com/wena_solution" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://x.com/wena_solution" target="_blank" rel="noopener">X (Twitter)</a></li></ul></div>
 </div><div class="fbot"><span>Copyright © 2026 WENA. All Rights Reserved.</span><span><a href="privacy-policy.html">Privacy Policy</a> &nbsp;|&nbsp; <a href="terms.html">Terms &amp; Conditions</a></span><span>Where Everyone Needs Access.</span></div></div></footer>
-<button class="btt" aria-label="Back to top">↑</button><script src="js/main.js"></script><script src="js/motion.js"></script></body></html>'''
+<button class="btt" aria-label="Back to top">↑</button><script src="js/main.js"></script><script src="js/motion.js"></script><script src="js/pwa.js"></script></body></html>'''
 
 def hero(h1, lead, seed, short=True, actions=""):
     a_ = art(seed).replace('<img class="pic"','<img class="pic" data-parallax="0.2"')
@@ -123,7 +128,7 @@ def steps_html(cls=""):
 
 def page(fn, cur, title, desc, body):
     f = footer()
-    if fn == "index.html": f = f.replace('<script src="js/motion.js"></script>', '<script src="js/motion.js"></script><script type="module" src="js/home-content.js"></script>')
+    if fn == "index.html": f = f.replace('<script src="js/pwa.js"></script>', '<script src="js/pwa.js"></script><script type="module" src="js/home-content.js"></script>')
     open(fn, "w", encoding="utf-8").write(head(title, desc, fn) + header(cur) + body + f)
 
 WHO = "WENA is a technology company focused on creating and developing digital products that simplify everyday life, connect people and make opportunities more accessible."
@@ -133,8 +138,8 @@ WHO2 = "Beyond creating digital products, we focus on building useful, accessibl
 svc_cells = "".join(f'<a class="cell rv" href="service-{s[0]}.html"><span class="cimg" style="background-image:url({PH}{HERO_S[i]}.jpg)"></span><span class="num">0{i+1}</span><h3>{s[1].replace("Web & Software","Software & Web") if False else ("Software & Web Development" if s[0]=="web-software-development" else s[1])}</h3><p class="muted">{s[2]}</p><span class="link">Learn more</span></a>' for i,s in enumerate(SERVICES))
 prod_rows = ""
 for i,(k,v) in enumerate(PRODUCTS.items()):
-    ui = '<i class="b"></i><i></i><i class="s"></i><i class="g"></i><i class="g"></i>'
-    prod_rows += f'''<div class="prod{" alt" if i else ""}"><div class="pv">{art(20+i)}<div class="phone{" tk" if i else ""}" aria-hidden="true">{ui}</div></div><div class="pt rv"><span class="eyebrow">Product 0{i+1}</span><h3 style="font-size:clamp(1.8rem,3.5vw,2.8rem)">{v[0].upper()}</h3><p style="font-weight:600">{v[1]}</p><p class="muted">{v[2]}</p><div><a class="btn" href="{k}.html">Discover {v[0]} {AR}</a></div></div></div>'''
+    ui = phone(PHONE_IMG[i][0], bool(i))
+    prod_rows += f'''<div class="prod{" alt" if i else ""}"><div class="pv">{art(20+i)}{ui}</div><div class="pt rv"><span class="eyebrow">Product 0{i+1}</span><h3 style="font-size:clamp(1.8rem,3.5vw,2.8rem)">{v[0].upper()}</h3><p style="font-weight:600">{v[1]}</p><p class="muted">{v[2]}</p><div><a class="btn" href="{k}.html">Discover {v[0]} {AR}</a></div></div></div>'''
 home = hero("Building Digital Possibilities.","We create digital products and develop technology solutions that simplify everyday life, connect people and make opportunities more accessible.",1,False,
   f'<div class="actions"><a class="btn solid" href="services.html">Explore Our Services {AR}</a><a class="btn" href="products.html">Discover Our Products</a></div>') + f'''
 <section class="sec"><div class="wrap split"><div class="rv"><span class="eyebrow">01 — Who We Are</span><h2>Who We Are</h2><p class="lead">{WHO}</p><p class="muted">{WHO2}</p><a class="link" href="about.html">About WENA</a></div><div class="vis rv">{art(3)}</div></div></section>
@@ -177,13 +182,13 @@ for i,s in enumerate(SERVICES):
 # ---------- PRODUCTS
 rows = ""
 for i,(k,v) in enumerate(PRODUCTS.items()):
-    rows += f'''<div class="prod{" alt" if i else ""}"><div class="pv">{art(20+i)}<div class="phone{" tk" if i else ""}" aria-hidden="true"><i class="b"></i><i></i><i class="s"></i><i class="g"></i><i class="g"></i></div></div><div class="pt rv"><span class="eyebrow">Product 0{i+1}</span><h2>{v[0].upper()}</h2><p style="font-weight:600">{v[1]}</p><p class="muted">{v[2]}</p><div><a class="btn solid" href="{k}.html">Discover {v[0]} {AR}</a></div></div></div>'''
+    rows += f'''<div class="prod{" alt" if i else ""}"><div class="pv">{art(20+i)}{phone(PHONE_IMG[i][0], bool(i))}</div><div class="pt rv"><span class="eyebrow">Product 0{i+1}</span><h2>{v[0].upper()}</h2><p style="font-weight:600">{v[1]}</p><p class="muted">{v[2]}</p><div><a class="btn solid" href="{k}.html">Discover {v[0]} {AR}</a></div></div></div>'''
 body = hero("Digital Products. Real Possibilities.","At WENA, we create digital platforms designed to simplify everyday services, improve experiences and make opportunities more accessible.",6) + f'<section class="dark">{rows}</section><section class="sec"><div class="wrap"><p class="lead rv">WENA Book and WENA Tickets are WENA’s own products, created and developed by WENA.</p></div></section>' + cta("Interested in our products?","Talk to us about WENA Book, WENA Tickets or a partnership.","Let’s Talk")
 page("products.html","products","Our Products | WENA Book & WENA Tickets","Discover WENA’s own digital platforms: WENA Book, a multi-service booking platform, and WENA Tickets, a digital ticketing platform.",body)
 
 for i,(k,v) in enumerate(PRODUCTS.items()):
     name,tag,desc,prob,purp = v
-    mock = "".join(f'<div class="vis rv" style="aspect-ratio:3/4">{art(90+i*3+j)}<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="phone{" tk" if i else ""}"><i class="b"></i><i></i><i class="s"></i><i class="g"></i><i class="g"></i></div></div></div>' for j in range(3))
+    mock = "".join(f'<div class="vis rv" style="aspect-ratio:3/4">{art(90+i*3+j)}<div style="position:absolute;inset:0;display:grid;place-items:center">{phone(PHONE_IMG[i][j], bool(i))}</div></div>' for j in range(3))
     body = hero(name,tag,80+i) + f'''
 <section class="sec"><div class="wrap split"><div class="rv"><span class="eyebrow">About the product</span><h2>{name}</h2><p class="lead">{desc}</p><p class="muted">{name} is a product created and developed by WENA.</p></div><div class="rv"><span class="eyebrow">The problem</span><p class="lead">{prob}</p><span class="eyebrow" style="margin-top:2.4rem">Purpose &amp; value</span><p class="lead">{purp}</p></div></div></section>
 <section class="sec soft"><div class="wrap"><div class="sechead rv"><span class="eyebrow">Product visuals</span><h2>Illustrative mockups</h2><p class="muted">Placeholder compositions. Replace with real screenshots when available.</p></div><div class="grid3" style="border:0;gap:20px">{mock}</div></div></section>
@@ -208,13 +213,14 @@ def fld(id_, label, typ="text", req=True, tag="input", extra=""):
     inp = f'<textarea id="{id_}" name="{id_}" {"required" if req else ""} aria-describedby="{id_}-e"></textarea>' if tag=="textarea" else (f'<select id="{id_}" name="{id_}" {"required" if req else ""}>{oh}</select>' if tag=="select" else f'<input id="{id_}" name="{id_}" type="{typ}" {"required" if req else ""} autocomplete="{extra}">')
     return f'<div class="fld"><label for="{id_}">{label}{"" if req else " (optional)"}</label>{inp}<div class="err" id="{id_}-e" role="alert">Please provide a valid value.</div></div>'
 body = hero("Let’s Connect.","Have a project, an idea or a question? Get in touch with our team. We are always interested in exploring meaningful digital possibilities.",11) + f'''
-<section class="sec"><div class="wrap split" style="align-items:start"><form class="form rv" id="contact-form" novalidate data-endpoint="/api/contact" aria-label="Contact form">
+<section class="sec"><div class="wrap split" style="align-items:start"><form class="form rv" id="contact-form" novalidate aria-label="Contact form">
 <div class="row">{fld("name","Full Name",extra="name")}{fld("email","Email Address","email",extra="email")}</div>
 <div class="row">{fld("company","Company / Organization","text",False,extra="organization")}{fld("subject","Subject")}</div>
 {fld("service","Service of Interest",tag="select")}{fld("message","Project Description",tag="textarea")}
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><div id="form-status" class="status" role="status" aria-live="polite"></div><div><button class="btn solid" type="submit">Submit Message {AR}</button></div></form>
-<div class="cinfo rv"><dl class="info"><dt>Website</dt><dd><a class="link" href="https://solutionwena.web.app">solutionwena.web.app</a></dd><dt>Email</dt><dd><a class="link" href="mailto:solutionwena@gmail.com">solutionwena@gmail.com</a></dd></dl><div class="vis wide" style="margin-top:2.4rem">{art(111)}</div></div></div></section>'''
+<div class="cinfo rv"><dl class="info"><dt>Email</dt><dd><a class="link" href="mailto:solutionwena@gmail.com">solutionwena@gmail.com</a></dd><dt>Phone</dt><dd><a class="link" href="tel:+25776389163">+257 76389163</a></dd><dt>Address</dt><dd>Chaussée du Peuple Murundi<br>Commune Mukaza, Bujumbura</dd><dt>Social</dt><dd><a class="link" href="https://www.instagram.com/wena_solution" target="_blank" rel="noopener">Instagram</a> · <a class="link" href="https://x.com/wena_solution" target="_blank" rel="noopener">X</a></dd></dl><div class="vis wide" style="margin-top:2.4rem">{art(111)}</div></div></div></section>'''
 page("contact.html","contact","Contact WENA | Let’s Connect","Contact WENA about a project, a technology solution or a partnership.",body)
+_c=open("contact.html",encoding="utf-8").read().replace('<script src="js/pwa.js"></script>','<script src="js/pwa.js"></script><script type="module" src="js/contact.js"></script>');open("contact.html","w",encoding="utf-8").write(_c)
 
 # ---------- CONTENT
 exec(open("content_pages.py",encoding="utf-8").read())
@@ -227,10 +233,10 @@ legal("privacy-policy.html","Privacy Policy","WENA Privacy Policy.",[("Informati
 legal("terms.html","Terms & Conditions","WENA Terms and Conditions.",[("Website usage","Describe the terms for using this website."),("Intellectual property","Describe ownership of content, brand and the WENA wordmark."),("Acceptable use","Describe prohibited uses of the website."),("Service inquiries","Explain that inquiries do not constitute a binding agreement."),("External links","Explain responsibility for third-party links."),("Limitations of liability","Define limitations in line with the applicable jurisdiction."),("Changes to terms","Explain how and when terms may change."),("Contact information","Provide the contact: [OFFICIAL BUSINESS EMAIL].")])
 
 # ---------- 404
-open("404.html","w",encoding="utf-8").write(head("404 — Page Not Found | WENA","The page you’re looking for may have moved or no longer exists.","404.html").replace("</head>",'<meta name="robots" content="noindex"></head>').replace("<link rel=\"preconnect\"","<base href=\"/\"><link rel=\"preconnect\"",1) + header("") + f'<section class="err404"><div><a class="logo" href="index.html" style="font-size:2.6rem;margin-bottom:2rem">WENA</a><h1>404 — Page Not Found</h1><p class="lead" style="margin:0 auto 2rem">The page you’re looking for may have moved or no longer exists.</p><a class="btn solid" href="index.html">Back to Home {AR}</a></div></section>' + footer())
+open("404.html","w",encoding="utf-8").write(head("404 — Page Not Found | WENA","The page you’re looking for may have moved or no longer exists.","404.html").replace("</head>",'<meta name="robots" content="noindex"></head>').replace("<link rel=\"preconnect\"","<base href=\"/wena/\"><link rel=\"preconnect\"",1) + header("") + f'<section class="err404"><div><a class="logo" href="index.html" style="font-size:2.6rem;margin-bottom:2rem">WENA</a><h1>404 — Page Not Found</h1><p class="lead" style="margin:0 auto 2rem">The page you’re looking for may have moved or no longer exists.</p><a class="btn solid" href="index.html">Back to Home {AR}</a></div></section>' + footer())
 
 # ---------- SEO files
-pages = [f for f in sorted(os.listdir(".")) if f.endswith(".html") and f not in ("404.html","publication.html")]
+pages = [f for f in sorted(os.listdir(".")) if f.endswith(".html") and f not in ("404.html","publication.html","admin.html","offline.html","x.html","googlef186e0e689ae2638.html")]
 open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
-open("robots.txt","w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
+open("robots.txt","w").write(f"User-agent: *\nAllow: /\nDisallow: /wena/admin.html\nSitemap: {SITE}/sitemap.xml\n")
 print(len(pages)+1, "pages built")

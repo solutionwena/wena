@@ -1,7 +1,4 @@
-
 User-agent: *
 Allow: /
-
-Disallow: /wena/admin/
-
+Disallow: /wena/admin.html
 Sitemap: https://solutionwena.github.io/wena/sitemap.xml
